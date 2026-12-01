@@ -771,6 +771,16 @@ ruby > rt {
   color: color-mix(in srgb, currentColor 82%, transparent);
 }
 
+// 금빛 글자: <span class="gold">돈</span> → 모험가 배너의 노란 글씨와 같은 계열 주황
+// 굵게도 하려면 ** 를 바깥에: **<span class="gold">물욕</span>** (본문 strong 이 색을 --dark 로 정하므로
+// span 이 안쪽에 있어야 색이 이긴다)
+.gold {
+  color: #f2a531;
+}
+:root[saved-theme="light"] .gold {
+  color: #9a5600;
+}
+
 // 구분선: 양옆으로 사라지는 선, 가운데 비운 자리에 세 조각
 // (바탕을 덮어 가리지 않고 선 자체에 틈을 낸다: 질감 있는 배경 위에서 상자가 보이지 않게)
 article hr {
