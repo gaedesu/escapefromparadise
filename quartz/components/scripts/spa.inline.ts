@@ -193,24 +193,33 @@ async function _navigate(url: URL, isBack: boolean = false) {
   announcer.dataset.persist = ""
   html.body.appendChild(announcer)
 
-  document.querySelector(".navigation-progress")?.remove()
-  micromorph(document.body, html.body)
+  // 낙원탈출 패치: 화면을 새 문서로 바꾸는 부분을 한 함수로 묶어, 페이지 넘김 연출
+  // (plugins/abyss 의 window.abyssPageTurn)이 이 순간을 감쌀 수 있게 한다. 없으면 원래대로 바로 바꾼다.
+  const swap = () => {
+    document.querySelector(".navigation-progress")?.remove()
+    micromorph(document.body, html.body)
 
-  // scroll into place and add history
-  if (isBack) {
-    restoreScroll()
-  } else if (url.hash) {
-    const el = document.getElementById(decodeURIComponent(url.hash.substring(1)))
-    el?.scrollIntoView()
-  } else {
-    window.scrollTo({ top: 0 })
+    // scroll into place and add history
+    if (isBack) {
+      restoreScroll()
+    } else if (url.hash) {
+      const el = document.getElementById(decodeURIComponent(url.hash.substring(1)))
+      el?.scrollIntoView()
+    } else {
+      window.scrollTo({ top: 0 })
+    }
+
+    // now, patch head, re-executing scripts
+    const elementsToRemove = document.head.querySelectorAll(":not([data-persist])")
+    elementsToRemove.forEach((el) => el.remove())
+    const elementsToAdd = html.head.querySelectorAll(":not([data-persist])")
+    elementsToAdd.forEach((el) => document.head.appendChild(el))
   }
-
-  // now, patch head, re-executing scripts
-  const elementsToRemove = document.head.querySelectorAll(":not([data-persist])")
-  elementsToRemove.forEach((el) => el.remove())
-  const elementsToAdd = html.head.querySelectorAll(":not([data-persist])")
-  elementsToAdd.forEach((el) => document.head.appendChild(el))
+  const pageTurn = (
+    window as Window & { abyssPageTurn?: (swap: () => void, isBack: boolean) => Promise<void> }
+  ).abyssPageTurn
+  if (pageTurn) await pageTurn(swap, isBack)
+  else swap()
 
   // delay setting the url until now
   // at this point everything is loaded so changing the url should resolve to the correct addresses

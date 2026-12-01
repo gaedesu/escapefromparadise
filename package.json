@@ -40,6 +40,9 @@
   },
   "dependencies": {
     "@clack/prompts": "^1.8.0",
+    "@escapefromparadise/abyss": "file:plugins/abyss",
+    "@escapefromparadise/abyss-hero": "file:plugins/abyss-hero",
+    "@escapefromparadise/abyss-toc": "file:plugins/abyss-toc",
     "@floating-ui/dom": "^1.7.4",
     "@myriaddreamin/rehype-typst": "^0.7.0",
     "@napi-rs/simple-git": "1.2.0",
@@ -69,6 +72,7 @@
     "@quartz-community/latex": "^1.1.3",
     "@quartz-community/note-properties": "^1.2.4",
     "@quartz-community/obsidian-flavored-markdown": "^2.5.4",
+    "@quartz-community/obsidian-plugin-excalidraw": "^1.1.4",
     "@quartz-community/og-image": "^1.1.4",
     "@quartz-community/ox-hugo": "^1.0.4",
     "@quartz-community/page-title": "^1.0.2",

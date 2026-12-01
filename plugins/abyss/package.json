@@ -1,0 +1,36 @@
+{
+  "name": "@escapefromparadise/abyss",
+  "version": "0.1.0",
+  "description": "낙원탈출 위키 전용: 진입 화면(문), 로고 제목, 기본 다크 모드, 본문 글꼴 로딩",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./index.js",
+    "./components": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "main": "./index.js",
+  "peerDependencies": {
+    "preact": "^10.0.0"
+  },
+  "quartz": {
+    "name": "abyss",
+    "displayName": "Abyss",
+    "category": [
+      "component"
+    ],
+    "quartzVersion": ">=5.3.0",
+    "defaultEnabled": true,
+    "defaultOptions": {
+      "phrase": ""
+    },
+    "components": {
+      "Abyss": {
+        "displayName": "Abyss",
+        "defaultPosition": "left",
+        "defaultPriority": 10
+      }
+    }
+  }
+}

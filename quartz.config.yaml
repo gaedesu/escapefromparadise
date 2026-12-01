@@ -1,0 +1,402 @@
+# yaml-language-server: $schema=./quartz/plugins/quartz-plugins.schema.json
+configuration:
+  pageTitle: 낙원탈출
+  pageTitleSuffix: " - 낙원탈출"
+  enableSPA: true
+  enablePopovers: true
+  locale: ko-KR
+  baseUrl: gaedesu.github.io/escapefromparadise
+  ignorePatterns:
+    - private
+    - templates
+    - .obsidian
+  theme:
+    fontOrigin: googleFonts
+    cdnCaching: true
+    # 본문은 quartz/styles/custom.scss 에서 Pretendard 로 덮어쓴다.
+    # (Pretendard 는 Google Fonts 에 없고, og-image 가 빌드 때 Google Fonts 에서 글꼴을 받아 가기 때문)
+    typography:
+      header:
+        name: Noto Serif KR
+        weights: [600, 900]
+      body:
+        name: Noto Sans KR
+        weights: [400, 700]
+        includeItalic: false
+      code: IBM Plex Mono
+    colors:
+      # 라이트 모드 "기록": 바랜 종이, 먹색, 녹슨 피
+      lightMode:
+        light: "#efebe4"
+        lightgray: "#d9d2c7"
+        gray: "#6d665e"
+        darkgray: "#2a2522"
+        dark: "#141110"
+        secondary: "#b3121b"
+        tertiary: "#d8202a"
+        highlight: rgba(179, 18, 27, 0.08)
+        textHighlight: rgba(216, 32, 42, 0.22)
+      # 다크 모드 "무저갱": 그을음, 잿빛 뼈, 피 (기본값)
+      darkMode:
+        light: "#0e0d0d"
+        lightgray: "#2b2727"
+        gray: "#8f8781"
+        darkgray: "#d8d1c8"
+        dark: "#f1ebe3"
+        secondary: "#e8484d"
+        tertiary: "#ff7a73"
+        highlight: rgba(232, 72, 77, 0.1)
+        textHighlight: rgba(224, 33, 43, 0.38)
+  links:
+    markdownLinkResolution: shortest
+  contentIndex:
+    enableSiteMap: true
+    enableRSS: true
+plugins:
+  - source: "@quartz-community/created-modified-date"
+    enabled: true
+    options:
+      defaultDateType: modified
+      priority:
+        - frontmatter
+        - git
+        - filesystem
+    order: 10
+  - source: "@quartz-community/syntax-highlighting"
+    enabled: true
+    options:
+      theme:
+        light: github-light
+        dark: github-dark
+      keepBackground: false
+    order: 20
+  - source: "@quartz-community/obsidian-flavored-markdown"
+    enabled: true
+    options:
+      enableInHtmlEmbed: false
+      enableCheckbox: true
+      comments: true
+      highlight: true
+      wikilinks: true
+      callouts: true
+      mermaid: true
+      parseTags: true
+      parseBlockReferences: true
+      enableYouTubeEmbed: true
+      enableVideoEmbed: true
+      foldHeadings: true
+      foldLists: true
+    order: 40
+  - source: "@quartz-community/github-flavored-markdown"
+    enabled: true
+    order: 30
+  - source: "@quartz-community/table-of-contents"
+    enabled: true
+    order: 50
+    layout:
+      position: right
+      priority: 30
+  - source: "@quartz-community/description"
+    enabled: true
+    order: 70
+  - source: "@quartz-community/latex"
+    enabled: false
+    options:
+      renderEngine: katex
+    order: 80
+  - source: "@quartz-community/citations"
+    enabled: false
+    order: 85
+  - source: "@quartz-community/ox-hugo"
+    enabled: false
+    order: 91
+  - source: "@quartz-community/roam"
+    enabled: false
+    order: 92
+  # 옵시디언 테마를 입히는 플러그인. 이 위키는 자체 테마(custom.scss)를 쓰므로 끈다.
+  - source: "@quartz-themes/core"
+    enabled: false
+    options:
+      theme: default
+      mode: both
+  - source: "@quartz-community/explicit-publish"
+    enabled: false
+  - source: "@quartz-community/unlisted-pages"
+    enabled: true
+    options: {}
+    order: 45
+  - source: "@quartz-community/encrypted-pages"
+    enabled: true
+    options:
+      iterations: 600000
+      passwordField: password
+      unlistWhenEncrypted: false
+      outputPath: static/encryptedContentIndex.json
+  - source: "@quartz-community/stacked-pages"
+    enabled: false
+    layout:
+      position: afterBody
+      priority: 50
+      display: all
+  - source: "@quartz-community/alias-redirects"
+    enabled: true
+  - source: "@quartz-community/favicon"
+    enabled: true
+  - source: "@quartz-community/og-image"
+    enabled: true
+    options:
+      colorScheme: darkMode
+  # 커스텀 도메인을 쓰게 되면 다시 켠다 (github.io 주소에는 필요 없음)
+  - source: "@quartz-community/cname"
+    enabled: false
+  - source: "@quartz-community/canvas-page"
+    enabled: true
+  - source: "@quartz-community/content-page"
+    enabled: true
+  - source: "@quartz-community/folder-page"
+    enabled: true
+  - source: "@quartz-community/tag-page"
+    enabled: true
+  # 탐색기
+  #  PC·태블릿: 분류마다 따로 접고 펴는 목록 (content/ 아래 폴더 하나 = 분류 하나, 아래 순서대로)
+  #  모바일: 메뉴 버튼 하나 → 전체 목록 (분류는 폴더로 보임)
+  #  분류를 늘리거나 이름을 바꾸면 세 군데를 함께 고친다:
+  #    content/ 의 폴더 이름, 아래 title·rootFolder, quartz/styles/custom.scss 의 $categories (모바일 순서)
+  - source: "@quartz-community/explorer"
+    enabled: true
+    options:
+      title: 탐색기
+    layout:
+      position: left
+      priority: 50
+      display: mobile-only
+  - source: "@quartz-community/explorer"
+    enabled: true
+    options:
+      title: 규칙
+      rootFolder: 규칙
+    layout:
+      position: left
+      priority: 51
+      display: desktop-only
+  - source: "@quartz-community/explorer"
+    enabled: true
+    options:
+      title: 세계
+      rootFolder: 세계
+    layout:
+      position: left
+      priority: 52
+      display: desktop-only
+  - source: "@quartz-community/explorer"
+    enabled: true
+    options:
+      title: 낙원
+      rootFolder: 낙원
+    layout:
+      position: left
+      priority: 53
+      display: desktop-only
+  - source: "@quartz-community/explorer"
+    enabled: true
+    options:
+      title: 도감
+      rootFolder: 도감
+    layout:
+      position: left
+      priority: 54
+      display: desktop-only
+  - source: "@quartz-community/explorer"
+    enabled: true
+    options:
+      title: 세력
+      rootFolder: 세력
+    layout:
+      position: left
+      priority: 55
+      display: desktop-only
+  - source: "@quartz-community/explorer"
+    enabled: true
+    options:
+      title: 인물
+      rootFolder: 인물
+    layout:
+      position: left
+      priority: 56
+      display: desktop-only
+  - source: "@quartz-community/explorer"
+    enabled: true
+    options:
+      title: 개념
+      rootFolder: 개념
+    layout:
+      position: left
+      priority: 57
+      display: desktop-only
+  - source: "@quartz-community/graph"
+    enabled: false
+    layout:
+      position: right
+      priority: 10
+  - source: "@quartz-community/search"
+    enabled: true
+    layout:
+      position: left
+      priority: 20
+      group: toolbar
+      groupOptions:
+        grow: true
+  - source: "@quartz-community/backlinks"
+    enabled: true
+    layout:
+      position: right
+      priority: 50
+  - source: "@quartz-community/article-title"
+    enabled: true
+    layout:
+      position: beforeBody
+      priority: 10
+  # 날짜("최근 수정")와 읽는 시간 표시 — 쓰지 않음
+  - source: "@quartz-community/content-meta"
+    enabled: false
+    options:
+      showReadingTime: false
+    layout:
+      position: beforeBody
+      priority: 20
+  - source: "@quartz-community/tag-list"
+    enabled: true
+    layout:
+      position: beforeBody
+      priority: 30
+  # 사이트 제목은 아래 abyss 플러그인이 로고로 대신한다.
+  - source: "@quartz-community/page-title"
+    enabled: false
+    layout:
+      position: left
+      priority: 10
+  # 이 위키 전용: 로고 제목, 진입 화면(문), 기본 다크 모드, 본문 글꼴 (plugins/abyss)
+  - source: "@escapefromparadise/abyss"
+    enabled: true
+    options:
+      # 진입 화면 로고 아래 문구. 비워 두면 "문구 자리" 점선 상자가 보인다.
+      phrase: "새어든다면 놓치지 않아. 한 줄기의 빛조차도"
+    layout:
+      position: left
+      priority: 10
+  # 홈 맨 위 키 비주얼 (plugins/abyss-hero, 이미지는 quartz/static/brand/hero-*.webp)
+  - source: "@escapefromparadise/abyss-hero"
+    enabled: true
+    layout:
+      position: beforeBody
+      priority: 1
+      condition: is-index
+  # 태블릿·모바일 목차: 오른쪽 아래 "목차" 버튼으로 여닫는다 (plugins/abyss-toc).
+  # PC 는 오른쪽 칸의 목차(table-of-contents)가 그대로 보이고, 이 버튼은 숨는다.
+  - source: "@escapefromparadise/abyss-toc"
+    enabled: true
+    layout:
+      position: right
+      priority: 31
+  - source: "@quartz-community/darkmode"
+    enabled: true
+    layout:
+      position: left
+      priority: 30
+      group: toolbar
+  - source: "@quartz-community/reader-mode"
+    enabled: false
+    layout:
+      position: left
+      priority: 35
+      group: toolbar
+  - source: "@quartz-community/breadcrumbs"
+    enabled: true
+    options:
+      rootName: 홈
+      spacerSymbol: "›"
+    layout:
+      position: beforeBody
+      priority: 5
+      condition: not-index
+  - source: "@quartz-community/comments"
+    enabled: false
+    options:
+      provider: giscus
+      options: {}
+    layout:
+      position: afterBody
+      priority: 10
+  - source: "@quartz-community/footer"
+    enabled: true
+    options:
+      links: {}
+    layout:
+      position: footer
+      priority: 50
+  - source: "@quartz-community/recent-notes"
+    enabled: false
+  - source: "@quartz-community/spacer"
+    enabled: true
+    options: {}
+    order: 25
+    layout:
+      position: left
+      priority: 25
+      display: mobile-only
+  - source: "@quartz-community/bases-page"
+    enabled: true
+    options: {}
+    order: 50
+  # 문서 상단의 "속성" 표 대신 tag-list 로 분류만 보여 준다.
+  - source: "@quartz-community/note-properties"
+    enabled: false
+    options:
+      includeAll: false
+      includedProperties:
+        - description
+        - tags
+        - aliases
+      excludedProperties: []
+      hidePropertiesView: false
+    order: 5
+    layout:
+      position: beforeBody
+      priority: 15
+      display: all
+  - source: "@quartz-community/obsidian-plugin-excalidraw"
+    enabled: false
+    options:
+      enableInteraction: true
+      darkMode: auto
+      exportPadding: 20
+    order: 50
+layout:
+  # 왼쪽 칸: 화면에 붙어 있되, 분류 목록이 길어지면 칸 전체가 스크롤된다
+  # (기본값 fit 은 칸들을 화면 높이에 억지로 맞춰 목록이 잘린다)
+  sidebars:
+    left: scroll
+  groups:
+    toolbar:
+      priority: 35
+      direction: row
+      gap: 0.5rem
+  byPageType:
+    "404":
+      positions:
+        beforeBody: []
+        left: []
+        right: []
+    content: {}
+    folder:
+      exclude:
+        - reader-mode
+      positions:
+        right: []
+    tag:
+      exclude:
+        - reader-mode
+      positions:
+        right: []
+    canvas: {}
+    bases: {}
