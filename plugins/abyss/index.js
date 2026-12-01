@@ -365,12 +365,30 @@ const afterDOMLoaded = `
     }
     var spine = 0;
     var sidebar = document.querySelector(".sidebar.left");
-    if (sidebar && !window.matchMedia("(max-width: 800px)").matches) {
+    var mobile = window.matchMedia("(max-width: 800px)").matches;
+    if (sidebar && !mobile) {
       spine = sidebar.getBoundingClientRect().right;
     }
     root.style.setProperty("--abyss-spine", spine + "px");
-    root.classList.remove("abyss-turn", "abyss-turn-back");
+    root.classList.remove(
+      "abyss-turn", "abyss-turn-back", "abyss-turn-m", "abyss-turn-from", "abyss-turn-to"
+    );
     root.classList.add(isBack ? "abyss-turn-back" : "abyss-turn");
+
+    // 모바일은 화면 전체가 아니라 문서 칸(#quartz-body)만 찍어 넘긴다. 화면 전체 사진은 크기가
+    // "주소창·툴바가 모두 숨었을 때의 화면"이라 툴바 뒤까지 담기는데, 삼성 인터넷은 이 사진을 툴바를
+    // 뺀 칸에 욱여넣어 화면이 세로로 찌그러지고(툴바 뒤 내용이 끌려 올라옴) 문서 끝에서는 아래에
+    // 빈 띠가 생겼다. 문서 칸 사진은 문서 크기 그대로 찍히므로 툴바와 상관이 없다.
+    // 옛 문서 칸과 새 문서 칸에 다른 이름을 줘서, 옛 것은 보던 자리에 그대로 머문 채 넘어가게 한다
+    // (이름이 같으면 브라우저가 옛 자리에서 새 자리로 미끄러뜨린다).
+    // 문서 칸에는 바탕이 없어서(바탕은 body) 사진 뒤에 같은 바탕을 깐다. 그 위치를 맞추려고
+    // 화면 높이와, 문서 칸 안에서 지금 보이는 화면의 윗변 위치를 넘겨 준다 (custom.scss "책장 넘김").
+    var body = mobile ? document.getElementById("quartz-body") : null;
+    if (body) {
+      root.style.setProperty("--abyss-turn-vh", window.innerHeight + "px");
+      root.style.setProperty("--abyss-turn-from-top", -body.getBoundingClientRect().top + "px");
+      root.classList.add("abyss-turn-m", "abyss-turn-from");
+    }
 
     var t = document.startViewTransition(function () {
       // 새 문서는 맨 위에서 바로 보여야 한다 (부드러운 스크롤이 책장 밑에서 움직이지 않게)
@@ -380,13 +398,23 @@ const afterDOMLoaded = `
       } finally {
         root.style.scrollBehavior = "";
       }
+      if (body) {
+        var next = document.getElementById("quartz-body");
+        if (next) {
+          root.style.setProperty("--abyss-turn-to-top", -next.getBoundingClientRect().top + "px");
+        }
+        root.classList.remove("abyss-turn-from");
+        root.classList.add("abyss-turn-to");
+      }
     });
     turning = t;
     t.finished
       .finally(function () {
         if (turning !== t) return;
         turning = null;
-        root.classList.remove("abyss-turn", "abyss-turn-back");
+        root.classList.remove(
+          "abyss-turn", "abyss-turn-back", "abyss-turn-m", "abyss-turn-from", "abyss-turn-to"
+        );
       })
       .catch(function () {});
     return t.updateCallbackDone;

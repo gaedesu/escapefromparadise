@@ -694,6 +694,13 @@ article {
 .heading-collapse-indicator {
   color: var(--gray);
 }
+// 접힌 문단 제목은 흐리게: 닫혀 있는 단락을 한눈에 (펼치면 원래대로)
+.markdown-preview-view :is(h1, h2, h3, h4, h5, h6):has(> .heading-collapse-indicator) {
+  transition: opacity 0.2s ease;
+}
+.markdown-preview-view :is(h1, h2, h3, h4, h5, h6):has(> .heading-collapse-indicator.is-collapsed) {
+  opacity: 0.45;
+}
 // 처음부터 접어 두는 문서(문서 머리에 cssclasses: 접기, plugins/abyss): 제목 어디를 눌러도 접고 편다
 article.접기 :is(h2, h3, h4, h5, h6):has(> .heading-collapse-indicator) {
   cursor: pointer;
@@ -1798,6 +1805,10 @@ body[data-slug="index"] .page > #quartz-body {
   --hero-ratio: 2.2154;
   // 판(테두리 포함) 최대 폭: 너무 넓은 화면에서 커지지 않게, 낮은 화면에서는 한 화면에 들어오게
   --hero-max: min(76rem, calc((100vh - 16rem) * var(--hero-ratio) + 12px));
+  // 그림 아래 글귀(abyss-hero)가 있으면 그 두 줄만큼 그림을 줄여 함께 한 화면에 들어오게 한다
+  &:has(.abyss-epigraph) {
+    --hero-max: min(76rem, calc((100vh - 20rem) * var(--hero-ratio) + 12px));
+  }
 
   min-height: 100vh;
   min-height: 100svh;
@@ -1903,6 +1914,23 @@ body[data-slug="index"] .page > #quartz-body {
       "grid-header"
       "grid-center"
       "grid-footer";
+
+    // 그림 아래 글귀는 그림과 바닥글 사이의 빈 어둠 한가운데(눈높이로 조금 위)에 띄운다
+    // (그림과 글귀는 .page-header > .popover-hint 안에 있다)
+    & .center,
+    & .center > .page-header,
+    & .center > .page-header > .popover-hint {
+      display: flex;
+      flex-direction: column;
+    }
+    & .center > .page-header,
+    & .center > .page-header > .popover-hint {
+      flex: 1 0 auto;
+    }
+    & .abyss-epigraph {
+      margin-block: auto;
+      padding-block: 2.5rem 4.5rem;
+    }
   }
 }
 
@@ -2015,6 +2043,77 @@ $turn-ease: cubic-bezier(0.45, 0.05, 0.25, 1);
   &::view-transition-old(root) {
     animation-name: abyss-turn-cover;
   }
+}
+
+// 모바일: 화면 전체 대신 문서 칸(#quartz-body)만 찍어 넘긴다 (plugins/abyss 가 .abyss-turn-m 을 붙임).
+// 화면 전체 사진은 툴바 뒤까지 담기는 크기라, 삼성 인터넷이 이를 툴바를 뺀 칸에 욱여넣어 화면이
+// 세로로 찌그러지고 문서 끝에서는 아래에 빈 띠가 생겼다. 화면 전체는 찍지 않고 그대로 그린다.
+// 옛 문서 칸(-old)은 보던 자리에 머문 채 넘어가고, 새 문서 칸(-new)은 그 밑에서 드러난다.
+// 문서 칸 사진은 바탕이 투명하므로(바탕은 body 와 body::before) 사진 뒤에 같은 바탕을 깐다.
+// 화면에 고정된 가장자리 어둠은 지금 보이는 화면 자리(--abyss-turn-*-top, 높이 --abyss-turn-vh)에
+// 맞춰 놓고, 넘김 축도 그 화면의 가운데 높이에 둔다. 값은 plugins/abyss 가 넘기기 직전에 잰다.
+:root.abyss-turn-m {
+  view-transition-name: none;
+
+  &.abyss-turn-from .page > #quartz-body {
+    view-transition-name: abyss-page-old;
+  }
+  &.abyss-turn-to .page > #quartz-body {
+    view-transition-name: abyss-page-new;
+  }
+
+  &::view-transition-old(abyss-page-old),
+  &::view-transition-new(abyss-page-new) {
+    backface-visibility: hidden;
+    animation-duration: $turn-time;
+    animation-timing-function: $turn-ease;
+    animation-fill-mode: both;
+    background-color: var(--light);
+    background-image: var(--grain), var(--vignette), var(--page-glow);
+    background-repeat: repeat, no-repeat, no-repeat;
+  }
+  &::view-transition-old(abyss-page-old) {
+    transform-origin: 0 calc(var(--abyss-turn-from-top, 0px) + var(--abyss-turn-vh, 100vh) / 2);
+    background-size: auto, 100% var(--abyss-turn-vh, 100vh), auto;
+    background-position: 0 0, 0 var(--abyss-turn-from-top, 0px), 0 0;
+  }
+  &::view-transition-new(abyss-page-new) {
+    transform-origin: 0 calc(var(--abyss-turn-to-top, 0px) + var(--abyss-turn-vh, 100vh) / 2);
+    background-size: auto, 100% var(--abyss-turn-vh, 100vh), auto;
+    background-position: 0 0, 0 var(--abyss-turn-to-top, 0px), 0 0;
+  }
+  // 상단 헤더(책등)는 언제나 맨 위
+  &::view-transition-group(abyss-spine) {
+    z-index: 3;
+  }
+}
+:root.abyss-turn.abyss-turn-m {
+  &::view-transition-group(abyss-page-old) {
+    z-index: 2;
+  }
+  &::view-transition-old(abyss-page-old) {
+    animation-name: abyss-turn-away;
+    box-shadow: 0 0 4.5rem rgba(0, 0, 0, 0.6);
+  }
+  &::view-transition-new(abyss-page-new) {
+    animation-name: abyss-turn-reveal;
+  }
+}
+:root.abyss-turn-back.abyss-turn-m {
+  &::view-transition-group(abyss-page-new) {
+    z-index: 2;
+  }
+  &::view-transition-new(abyss-page-new) {
+    animation-name: abyss-turn-return;
+    box-shadow: 0 0 4.5rem rgba(0, 0, 0, 0.6);
+  }
+  &::view-transition-old(abyss-page-old) {
+    animation-name: abyss-turn-cover;
+  }
+}
+:root[saved-theme="light"].abyss-turn.abyss-turn-m::view-transition-old(abyss-page-old),
+:root[saved-theme="light"].abyss-turn-back.abyss-turn-m::view-transition-new(abyss-page-new) {
+  box-shadow: 0 0 4rem rgba(60, 40, 20, 0.35);
 }
 
 @keyframes abyss-turn-away {

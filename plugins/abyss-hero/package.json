@@ -22,7 +22,9 @@
     ],
     "quartzVersion": ">=5.3.0",
     "defaultEnabled": true,
-    "defaultOptions": {},
+    "defaultOptions": {
+      "epigraph": []
+    },
     "components": {
       "AbyssHero": {
         "displayName": "Abyss Hero",

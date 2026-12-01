@@ -1,21 +1,37 @@
-// 낙원탈출 위키 전용: 홈(대문)의 표지 그림
+// 낙원탈출 위키 전용: 홈(대문)의 표지 그림과 그 아래 글귀
 // - 홈(index)에서만 그린다. 다른 문서에는 아무것도 나오지 않는다.
 // - 화면 폭에 맞는 크기(960 / 1600 / 2400px)를 브라우저가 골라 받는다.
 // - 그림이 어둠 속에서 서서히 밝아진다. 진입 화면(문)이 떠 있는 동안에는 멈춰 있다가
 //   문이 열리기 시작할 때 함께 밝아진다.
+// - 그림 아래 글귀(quartz.config.yaml → options.epigraph)는 그림이 밝아지는 동안 한 줄씩
+//   떠오르고, **별표 둘** 로 감싼 말은 뒤늦게 붉게 번진다.
 //
 // 그림 자체의 모양만 여기서 정한다. 홈의 배치(제목 숨김, 가운데 놓기, 모바일에서 헤더에
 // 붙이기)는 quartz/styles/custom.scss 의 "홈: 표지" 에 있다.
 // (이 파일의 CSS 는 Quartz 레이어 안에 들어가서 custom.scss 의 배치 규칙을 이기지 못한다)
 //
 // 이미지 파일: quartz/static/brand/hero-{960,1600,2400}.webp
-// 빌드 도구 없이 그대로 쓰는 ESM 파일이다.
+// 빌드 도구 없이 그대로 쓰는 ESM 파일이다. 고친 뒤에는 미리보기 서버를 다시 띄운다.
 
-import { jsx } from "preact/jsx-runtime"
+import { jsx, jsxs, Fragment } from "preact/jsx-runtime"
+
+/** quartz.config.yaml 의 이 플러그인 options 로 덮어쓴다. */
+let options = {
+  // 표지 그림 아래 글귀. 줄마다 하나씩. **두 별표** 로 감싼 말은 붉은 글씨가 된다.
+  epigraph: [],
+}
+
+export function init(userOptions) {
+  options = { ...options, ...(userOptions ?? {}) }
+}
 
 const HERO_W = 4639
 const HERO_H = 2094
 const SIZES = [960, 1600, 2400]
+
+// 줄마다 떠오르기 시작하는 때 (그림이 밝아지는 1.5초 사이에 걸친다)
+const LINE_DELAY = 0.75
+const LINE_STEP = 0.6
 
 const css = `
 .abyss-hero {
@@ -102,14 +118,100 @@ const css = `
   .abyss-hero::after {
     display: none;
   }
+  .abyss-epigraph__line:first-child:not(:last-child) {
+    padding-right: 1.5em;
+  }
+  .abyss-epigraph__line:last-child:not(:first-child) {
+    padding-left: 1.5em;
+  }
+}
+
+/* 그림 아래 글귀: 표지의 제사(題詞). 문장이 끝맺지 않고 문서 쪽으로 이어진다 */
+.abyss-epigraph {
+  margin: 2.5rem auto 0;
+  padding: 0;
+  font-family: var(--headerFont);
+  font-size: clamp(1.02rem, 0.84rem + 0.62vw, 1.45rem);
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: 2.1;
+  letter-spacing: 0.07em;
+  text-align: center;
+  color: color-mix(in srgb, var(--darkgray) 88%, transparent);
+  word-break: keep-all;
+}
+.abyss-epigraph__line {
+  display: block;
+  animation: abyss-epigraph-rise 1.6s var(--ease-out, ease-out) both;
+}
+/* 두 줄 이상이면 계단처럼 엇갈려 내려간다 (로고의 비스듬한 조각처럼) */
+.abyss-epigraph__line:first-child:not(:last-child) {
+  padding-right: 2.6em;
+}
+.abyss-epigraph__line:last-child:not(:first-child) {
+  padding-left: 2.6em;
+}
+/* 붉은 말: 줄이 떠오른 뒤에 핏빛이 번져 든다 */
+.abyss-epigraph__mark {
+  font-style: normal;
+  color: var(--accent-solid);
+  text-shadow: 0 0 0.9em color-mix(in srgb, var(--accent-solid) 45%, transparent);
+  animation: abyss-epigraph-bleed 1.4s ease-out both;
+}
+:root[saved-theme="light"] .abyss-epigraph__mark {
+  text-shadow: none;
+}
+@keyframes abyss-epigraph-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+    filter: blur(6px);
+    letter-spacing: 0.16em;
+  }
+}
+@keyframes abyss-epigraph-bleed {
+  from {
+    color: inherit;
+    text-shadow: 0 0 0 transparent;
+  }
+}
+:root.abyss-gate-pending:not(:has(.abyss-gate.is-opening)) .abyss-epigraph :is(.abyss-epigraph__line, .abyss-epigraph__mark) {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .abyss-hero__img {
+  .abyss-hero__img,
+  .abyss-epigraph__line,
+  .abyss-epigraph__mark {
     animation: none;
   }
 }
 `
+
+// "약육강식이 이 **낙원**에 …" → 별표로 감싼 말만 붉은 글씨로
+function Line({ text, index }) {
+  const delay = LINE_DELAY + index * LINE_STEP
+  const parts = text.split(/\*\*(.+?)\*\*/)
+  return jsx("span", {
+    class: "abyss-epigraph__line",
+    style: `animation-delay: ${delay}s`,
+    children: parts.map((part, i) =>
+      i % 2 === 1
+        ? jsx("em", {
+            class: "abyss-epigraph__mark",
+            style: `animation-delay: ${(delay + 0.9).toFixed(2)}s`,
+            children: part,
+          })
+        : part,
+    ),
+  })
+}
+
+function epigraphLines() {
+  const raw = options.epigraph
+  const lines = Array.isArray(raw) ? raw : String(raw ?? "").split(/\r?\n/)
+  return lines.map((line) => String(line ?? "").trim()).filter(Boolean)
+}
 
 export const AbyssHero = () => {
   const Component = ({ fileData, cfg, ctx }) => {
@@ -124,7 +226,8 @@ export const AbyssHero = () => {
         : new URL(`https://${cfg.baseUrl}`).pathname.replace(/\/$/, "")
     const src = (w) => `${basePath}/static/brand/hero-${w}.webp`
     const title = cfg?.pageTitle ?? ""
-    return jsx("figure", {
+    const lines = epigraphLines()
+    const figure = jsx("figure", {
       class: "abyss-hero",
       children: jsx("div", {
         class: "abyss-hero__frame",
@@ -142,6 +245,16 @@ export const AbyssHero = () => {
           fetchpriority: "high",
         }),
       }),
+    })
+    if (lines.length === 0) return figure
+    return jsxs(Fragment, {
+      children: [
+        figure,
+        jsx("p", {
+          class: "abyss-epigraph",
+          children: lines.map((text, index) => jsx(Line, { text, index })),
+        }),
+      ],
     })
   }
 

@@ -5,7 +5,9 @@ configuration:
   enableSPA: true
   enablePopovers: true
   locale: ko-KR
-  baseUrl: gaedesu.github.io/escapefromparadise
+  # 사이트 주소(https:// 없이). 탐색기 링크·표지 그림·og 이미지가 이 주소의 경로를 앞에 붙이므로
+  # 주소를 바꾸면 여기도 함께 바꾼다. (예전: gaedesu.github.io/escapefromparadise)
+  baseUrl: www.paradisescape.cloud
   ignorePatterns:
     - private
     - templates
@@ -287,6 +289,12 @@ plugins:
   # 홈 맨 위 키 비주얼 (plugins/abyss-hero, 이미지는 quartz/static/brand/hero-*.webp)
   - source: "@escapefromparadise/abyss-hero"
     enabled: true
+    options:
+      # 표지 그림 아래 글귀. 한 줄에 하나씩, **두 별표** 로 감싼 말은 붉은 글씨.
+      # 비워 두면(epigraph: []) 그림만 남는다.
+      epigraph:
+        - "약육강식이 이 **낙원**에 심긴 씨앗이라면"
+        - "실어 퍼뜨려대는 **방주**로 삼아지는 것은"
     layout:
       position: beforeBody
       priority: 1
