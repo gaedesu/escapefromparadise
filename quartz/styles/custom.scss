@@ -1,4 +1,5 @@
 @use "sass:list";
+@use "sass:math";
 @use "./variables.scss" as *;
 
 // ============================================================================
@@ -758,6 +759,18 @@ a.external .external-icon > path {
 
 // ── 본문 요소 ────────────────────────────────────────────────────────────────
 
+// 루비(윗주): <ruby>슈바르츠ㆍ로흐<rt>블랙 홀</rt></ruby> → 말 위에 작은 글씨
+// 크롬은 윗주를 기본으로 양 끝까지 벌려 놓아("블랙 …… 홀") 가운데로 모은다. 아주 작은 글씨라
+// 명조 대신 본문 고딕으로, 자간만 조금 띄운다.
+ruby > rt {
+  ruby-align: center;
+  font-family: var(--bodyFont);
+  font-size: 0.55em;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: color-mix(in srgb, currentColor 82%, transparent);
+}
+
 // 구분선: 양옆으로 사라지는 선, 가운데 비운 자리에 세 조각
 // (바탕을 덮어 가리지 않고 선 자체에 틈을 낸다: 질감 있는 배경 위에서 상자가 보이지 않게)
 article hr {
@@ -1262,6 +1275,170 @@ tbody tr:nth-child(even) {
   }
 }
 
+// ── 게이지 (죄수 문서의 카르마 등) ───────────────────────────────────────────
+//  > [!gauge] 카르마
+//  > - **-100** 회개함
+//  > - **0** 회고함
+//  > - **+100** 교만함
+//
+//  가로 막대 하나를 적은 차례대로 같은 폭의 칸으로 나눈다(2~9칸). 칸은 가운데에서 양 끝을
+//  향하는 화살 모양(왼쪽 칸 <, 가운데 칸 <>, 오른쪽 칸 >)으로 맞물리고, 막대 전체가 왼쪽 끝
+//  뼈빛(라이트 테마에서는 먹빛) → 가운데 어둠 → 오른쪽 끝 핏빛으로 물든다.
+//  이름은 칸 안에, 굵은 글씨(숫자)는 칸 아래에. 제목(카르마)은 막대 위 작은 표제.
+
+$gauge-left: polygon(
+  0 50%,
+  var(--gauge-tip) 0,
+  100% 0,
+  calc(100% - var(--gauge-tip)) 50%,
+  100% 100%,
+  var(--gauge-tip) 100%
+);
+$gauge-mid: polygon(
+  0 50%,
+  var(--gauge-tip) 0,
+  calc(100% - var(--gauge-tip)) 0,
+  100% 50%,
+  calc(100% - var(--gauge-tip)) 100%,
+  var(--gauge-tip) 100%
+);
+$gauge-right: polygon(
+  0 0,
+  calc(100% - var(--gauge-tip)) 0,
+  100% 50%,
+  calc(100% - var(--gauge-tip)) 100%,
+  0 100%,
+  var(--gauge-tip) 50%
+);
+
+.callout[data-callout="gauge"] {
+  --gauge-bar: 2.1rem; // 막대 높이
+  --gauge-tip: min(0.55rem, 1.7vw); // 화살 끝의 깊이 (좁은 휴대폰에서는 얕게)
+  --gauge-gap: 3px; // 칸 사이 틈
+  --gauge-cold: color-mix(in srgb, var(--dark) 80%, var(--light));
+  --gauge-dim: color-mix(in srgb, var(--dark) 15%, var(--light));
+  --gauge-hot: var(--accent-solid);
+  margin: 2.75rem 0 2.25rem;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+
+  & > .callout-title {
+    justify-content: center;
+    padding: 0 0 0.9rem;
+
+    & .callout-icon {
+      display: none;
+    }
+    & .callout-title-inner,
+    & .callout-title-inner > p {
+      font-family: var(--bodyFont);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.45em;
+      color: var(--gray);
+    }
+  }
+
+  & > .callout-content {
+    padding: 0;
+  }
+  & > .callout-content > ul {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0;
+  }
+  & > .callout-content > ul > li {
+    position: relative;
+    isolation: isolate; // 칸(::before, z-index -1)이 글자 뒤, 문서 바탕 위에 오도록
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    // 칸 안의 이름: 막대 높이 한 줄로 가운데. 색 바탕 위라 가는 명조 대신 굵은 고딕,
+    // 좁은 휴대폰에서는 화면 폭에 맞춰 줄인다
+    font-family: var(--bodyFont);
+    font-size: min(0.84rem, 3.1vw);
+    font-weight: 600;
+    line-height: var(--gauge-bar);
+    letter-spacing: 0.03em;
+    text-align: center;
+    white-space: nowrap;
+
+    // 칸 (본문 목록의 붉은 조각 자리를 쓴다). 이웃 칸과 화살 끝만큼 겹쳐 맞물리고 틈만 남긴다
+    &::before {
+      z-index: -1;
+      top: 0;
+      left: calc((var(--gauge-gap) - var(--gauge-tip)) / 2);
+      right: calc((var(--gauge-gap) - var(--gauge-tip)) / 2);
+      width: auto;
+      height: var(--gauge-bar);
+      background: linear-gradient(90deg, var(--gauge-cold), var(--gauge-dim) 50%, var(--gauge-hot))
+        no-repeat;
+      // 막대 전체에 걸친 색 띠를 칸마다 제 자리만큼 잘라 보인다 (--n 칸 중 --k 번째)
+      background-size: calc(var(--n, 1) * 100%) 100%;
+      background-position: calc(var(--k, 0) / max(var(--n, 1) - 1, 1) * 100%) 0;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.22);
+    }
+    &:first-child::before {
+      left: 0;
+    }
+    &:last-child::before {
+      right: 0;
+    }
+
+    // 칸 아래 숫자
+    & > strong {
+      order: 1;
+      margin-top: 0.45rem;
+      font-family: var(--bodyFont);
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--gray);
+    }
+  }
+}
+// 칸 수(--n)·자리(--k)·모양·글자색. 글자색은 칸 바탕에 맞춰: 뼈빛 쪽은 바탕색, 가운데는 글자색,
+// 핏빛 쪽은 붉은 띠 위 글자색 (두 테마 모두 대비가 남는 조합)
+@for $n from 2 through 9 {
+  .callout[data-callout="gauge"] > .callout-content > ul:has(> li:nth-child(#{$n}):last-child) {
+    --n: #{$n};
+
+    @for $k from 1 through $n {
+      $t: math.div($k - 0.5, $n);
+      $mid: math.div($n + 1, 2);
+      & > li:nth-child(#{$k}) {
+        --k: #{$k - 1};
+        @if $t < 0.3 {
+          color: var(--light);
+        } @else if $t > 0.7 {
+          color: var(--on-accent);
+        } @else {
+          color: var(--dark);
+        }
+        &::before {
+          @if $k < $mid {
+            clip-path: $gauge-left;
+          } @else if $k > $mid {
+            clip-path: $gauge-right;
+          } @else {
+            clip-path: $gauge-mid;
+          }
+        }
+      }
+    }
+  }
+}
+
 // ── 분류·태그 목록 페이지 ────────────────────────────────────────────────────
 
 // 날짜("2026년 11월 29일")가 두 줄로 깨지지 않게
@@ -1374,6 +1551,41 @@ $categories: "규칙", "세계", "낙원", "도감", "세력", "인물", "개념
   }
   & > .overflow-end {
     order: 99;
+  }
+}
+// 분류 안 문서 순서: 탐색기는 문서를 가나다순, 분류 페이지(분류 이름을 누르면 나오는 목록)는
+// 날짜순으로 늘어놓는다. 여기 적은 분류는 세 곳(PC 분류 탐색기·모바일 전체 목록·분류 페이지)
+// 모두 적은 차례대로 다시 세운다. 이름은 .md 를 뺀 파일 이름. 여기 없는 문서는 그 뒤에 붙는다.
+$doc-order: (
+  "규칙": ("죄수", "탐사", "전투", "기타"),
+);
+@each $folder, $docs in $doc-order {
+  .explorer ul:has(> li > a[data-path^="#{$folder}/"]) {
+    display: flex;
+    flex-direction: column;
+
+    & > .tree-item-spacer {
+      order: -999;
+    }
+    @each $doc in $docs {
+      & > li:has(> a[data-path="#{$folder}/#{$doc}.md"]) {
+        order: list.index($docs, $doc) - 100;
+      }
+    }
+    & > .overflow-end {
+      order: 99;
+    }
+  }
+  // 분류 페이지: 링크는 "../규칙/탐사" 처럼 상대 주소라 끝부분으로 찾는다
+  .section-ul:has(> li a[href*="#{$folder}/"]) {
+    display: flex;
+    flex-direction: column;
+
+    @each $doc in $docs {
+      & > li:has(> .section a[href$="#{$folder}/#{$doc}"]) {
+        order: list.index($docs, $doc) - 100;
+      }
+    }
   }
 }
 // 문서를 옮기는 순간(plugins/abyss 가 <html> 에 .abyss-navigating)에는 모바일 메뉴가 미끄러지지 않는다.
