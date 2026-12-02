@@ -1466,6 +1466,136 @@ $gauge-right: polygon(
   }
 }
 
+// ── 명령 창 (전투 문서의 행동 선택 등) ───────────────────────────────────────
+//  > [!command]
+//  > - 공격
+//  > - 보조무기
+//  > - 스킬
+//
+//  게임의 행동 선택 창처럼: 두 줄 테두리를 두른 창 안에, 적은 차례대로 버튼을 세 개씩 늘어놓는다.
+//  붉은 커서는 첫 버튼에 놓여 있다가 마우스를 올린(휴대폰은 누른) 버튼으로 옮겨 간다.
+//  보이기만 하는 버튼이라 눌러도 아무 일도 없다. 콜아웃 제목은 감춘다.
+.callout[data-callout="command"] {
+  --command-frame: color-mix(in srgb, var(--dark) 34%, var(--light));
+  position: relative;
+  width: min(100%, 27rem);
+  margin: 2.25rem auto 2.5rem;
+  padding: 0.85rem;
+  overflow: visible;
+  border: 1px solid var(--command-frame);
+  background: var(--panel);
+  // 바깥 테두리 안쪽 4px 에 가는 선 하나 더 (옛 게임 창의 두 줄 테두리)
+  box-shadow:
+    inset 0 0 0 4px var(--panel),
+    inset 0 0 0 5px var(--rule),
+    0 1.25rem 3rem -1.25rem rgba(0, 0, 0, 0.8);
+
+  // 붉은 「」 모서리 (본문 그림 액자와 같은 모양)
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    width: 0.9rem;
+    height: 0.9rem;
+    pointer-events: none;
+  }
+  &::before {
+    top: -0.45rem;
+    left: -0.45rem;
+    border-top: 1px solid var(--accent-solid);
+    border-left: 1px solid var(--accent-solid);
+  }
+  &::after {
+    right: -0.45rem;
+    bottom: -0.45rem;
+    border-right: 1px solid var(--accent-solid);
+    border-bottom: 1px solid var(--accent-solid);
+  }
+
+  & > .callout-title {
+    display: none;
+  }
+  & > .callout-content {
+    padding: 0;
+  }
+  // (콜아웃 마지막 요소에 붙는 아래 여백 1rem 도 지운다)
+  &:not(.is-collapsed) > .callout-content > ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+  }
+  & > .callout-content > ul > li {
+    position: relative;
+    margin: 0;
+    padding: 0.6rem 1.05rem;
+    border: 1px solid var(--rule);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--dark) 7%, transparent),
+      color-mix(in srgb, var(--dark) 2%, transparent)
+    );
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+    font-family: var(--bodyFont);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--darkgray);
+    transition:
+      color 0.15s ease,
+      border-color 0.15s ease,
+      background-color 0.15s ease;
+
+    // 커서 (본문 목록의 붉은 조각 자리를 쓴다)
+    &::before {
+      top: 50%;
+      left: 0.42rem;
+      width: 0.4rem;
+      height: 0.62rem;
+      margin-top: -0.31rem;
+      background: var(--accent-solid);
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+      opacity: 0;
+    }
+  }
+  // 고른 버튼: 아무것도 안 가리키면 첫 버튼
+  & > .callout-content > ul:not(:hover) > li:first-child,
+  & > .callout-content > ul > li:hover {
+    border-color: color-mix(in srgb, var(--accent-solid) 75%, var(--rule));
+    background-color: color-mix(in srgb, var(--accent-solid) 14%, transparent);
+    color: var(--dark);
+
+    &::before {
+      opacity: 1;
+      animation: abyss-cursor 0.9s ease-in-out infinite;
+    }
+  }
+}
+:root[saved-theme="light"] .callout[data-callout="command"] {
+  box-shadow:
+    inset 0 0 0 4px var(--panel),
+    inset 0 0 0 5px var(--rule),
+    0 1.25rem 2.5rem -1.5rem rgba(60, 40, 20, 0.35);
+
+  & > .callout-content > ul > li {
+    box-shadow: inset 0 -2px 0 rgba(60, 40, 20, 0.08);
+  }
+}
+@keyframes abyss-cursor {
+  50% {
+    transform: translateX(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .callout[data-callout="command"] > .callout-content > ul > li::before {
+    animation: none !important;
+  }
+}
+
 // ── 분류·태그 목록 페이지 ────────────────────────────────────────────────────
 
 // 날짜("2026년 11월 29일")가 두 줄로 깨지지 않게
